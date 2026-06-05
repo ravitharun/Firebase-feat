@@ -3,24 +3,21 @@ import bgthemeContext from "../../Context/ThemeContext"
 import { IoClose } from "react-icons/io5"
 import { useremail } from "../LocalStorage"
 import { instance } from "../../services/apiservices"
-import { toast } from "react-toastify"
+import { WorkSpaceIcon } from "../../types/workspaceIcon"
+
 function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
     const context = useContext(bgthemeContext)
     const [type, settypeForm] = useState("workspaceform")
     const { theme }: any = context
     const [currpage, setcurrpage] = useState<number>(1)
+
     const [Statuses, setStatuses] = useState<string[]>(templates?.workspaceSetup?.statuses)
-    const [WorkTypes, setWorkTypes] = useState<any[]>(
-        templates?.columns || []
-    )
-    const [workspaceName, setworkspaceName] = useState<string>('')
-
+    const [WorkTypes, setWorkTypes] = useState<string[]>(templates?.columns)
+    const [workspaceName, setworkspaceName] = useState<string>("")
     const [workspaceDescription, setworkspaceDescription] = useState("")
-
     const [error, seterror] = useState("")
-    console.log(error, 'error')
 
-    console.log(Statuses)
+
     const handelAddinputsWorktypes = () => {
         setWorkTypes([...WorkTypes, ""])
     }
@@ -70,32 +67,44 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
         const updatedData = {
             ...templates,
             workspaceName: workspaceName,
+            workspaceicon:WorkSpaceIcon[0],
             workspaceDescription: workspaceDescription,
             createby: {
                 userEmail: useremail
             }
         }
-        console.log(updatedData, 'updatedData')
+
 
         if (templates.workspaceSetup.statuses != Statuses) {
             return updatedData.workspaceSetup.statuses = Statuses
+            // console.log("updated with new Statsu")
         }
         if (templates.workspaceSetup.workTypes != WorkTypes) {
             return updatedData.workspaceSetup.workTypes = WorkTypes
+            // console.log("updated with new workTypes")
 
         }
+
+
+
         try {
-            const response = await instance.post("/api/Workspace/create", { updatedData: updatedData })
-            console.log(response.data, 'response')
-            if (response.data.message==response.data.message) {
-                 return toast.success("Your Space is Created")
-                //  return SettemplatesChoosed(false)
+
+            const response = await instance.post("/api/WorkSpace/create", { updatedData })
+            console.log(response.data.message)
+            if (response.data.message == response.data.message) {
+                // settypeForm("CreatingWorkspace")
+
+                setTimeout(() => {
+                    setcurrpage(FormPage)
+                    settypeForm("Created")
+
+                }, 2500);
             }
         } catch (error: any) {
-            console.log(error)
+            console.log(error.message)
 
         }
-        console.log(updatedData)
+
 
     }
     return (
@@ -162,7 +171,7 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
                             ? "hover:bg-white/10 text-gray-300"
                             : "hover:bg-gray-100 text-[#42526E]"
                         }`}
-                    onClick={() => SettemplatesChoosed(true)}
+                    onClick={() => SettemplatesChoosed(false)}
                 >
                     <IoClose size={22} />
                 </button>
@@ -347,12 +356,10 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
                                     <div className="space-y-7">
                                         {/* WORK TYPES */}
 
-                                        {/* WORK TYPES */}
-
                                         <div>
                                             <h4
                                                 className={`font-semibold mb-4
-        ${theme === "Dark"
+                                        ${theme === "Dark"
                                                         ? "text-white"
                                                         : "text-[#172B4D]"
                                                     }`}
@@ -361,20 +368,21 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
                                             </h4>
 
                                             <div className="grid grid-cols-2 gap-3">
-                                                {WorkTypes?.map((inp: any, idx: number) => (
+
+                                                {WorkTypes.map((inp: any, idx: number) => (
                                                     <input
                                                         type="text"
-                                                        value={inp?.name}
-                                                        key={inp?.id || idx}
+                                                        value={inp.name}
+                                                        key={idx}
                                                         onChange={(e) => handelGetWorktypes(e, idx)}
                                                         className={`
-                w-full h-[48px] px-4 rounded-xl border outline-none
-                transition-all duration-200 mb-3
-                ${theme === "Dark"
+            w-full h-[48px] px-4 rounded-xl border outline-none
+            transition-all duration-200 mb-3
+            ${theme === "Dark"
                                                                 ? "bg-[#111827] border-[#374151] text-white placeholder:text-gray-400 focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/30"
                                                                 : "bg-white border-[#D0D7DE] text-[#172B4D] placeholder:text-gray-400 focus:border-[#0C66E4] focus:ring-2 focus:ring-[#0C66E4]/20"
                                                             }
-            `}
+        `}
                                                     />
                                                 ))}
                                             </div>
@@ -386,8 +394,6 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
                                                 + Add Another
                                             </button>
                                         </div>
-
-
 
                                         {/* STATUS */}
 
@@ -403,7 +409,7 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
                                             </h4>
 
                                             <div className="flex flex-wrap gap-3">
-                                                {Statuses?.map((inp: any, idx: number) => (
+                                                {Statuses.map((inp: any, idx: number) => (
                                                     <input
                                                         key={idx}
                                                         type="text"
@@ -505,6 +511,58 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
                                         </button>
                                     </div>
                                 )}
+                                {type === "Created" && (
+                                    <div className="flex flex-col items-center justify-center py-12">
+
+                                        <div className="relative">
+                                            <div className="absolute w-10 h-10 bg-green-500 rounded-full animate-ping opacity-40"></div>
+
+                                            <div className="relative w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
+                                                <svg
+                                                    className="w-6 h-6 text-white"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke="currentColor"
+                                                    strokeWidth={3}
+                                                >
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        </div>
+
+                                        {/* Title */}
+                                        <h3
+                                            className={`mt-8 text-2xl font-bold transition-all duration-300
+            ${theme === "Dark" ? "text-white" : "text-[#172B4D]"}`}
+                                        >
+                                            Workspace Created Successfully
+                                        </h3>
+
+                                        {/* Description */}
+                                        <p
+                                            className={`mt-3 text-center max-w-[340px] leading-7
+            ${theme === "Dark" ? "text-gray-400" : "text-gray-500"}`}
+                                        >
+                                            Your workspace is ready. You can now start creating projects, managing tasks, and collaborating with your team.
+                                        </p>
+
+                                        {/* Button */}
+                                        <button
+                                            className={`mt-8 h-[48px] px-8 rounded-2xl font-semibold transition
+            ${theme === "Dark"
+                                                    ? "bg-green-500/10 text-green-400 border border-green-500/20 hover:bg-green-500/20"
+                                                    : "bg-green-50 text-green-700 border border-green-200 hover:bg-green-100"
+                                                }`}
+                                            onClick={() => {
+
+                                                SettemplatesChoosed(false)
+
+                                            }}
+                                        >
+                                            Go Back
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -538,6 +596,7 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
                                                     : "text-[#172B4D]"
                                                 }`}
                                         >
+                                            {item.name || item}
                                         </h4>
 
                                         <div className="space-y-3">
@@ -625,4 +684,3 @@ function TemplateSpace({ SettemplatesChoosed, templatename, templates }: any) {
 }
 
 export default TemplateSpace
-

@@ -640,7 +640,7 @@ function MoreAboutTemplates({ templates, settemplates }: any) {
             </div>
             {templatesChoosed && <>
 
-                <TemplateSpace SettemplatesChoosed={templatesChoosed} templatename={templatename} templates={templates} />
+                <TemplateSpace SettemplatesChoosed={SettemplatesChoosed} templatename={templatename} templates={templates} />
             </>}
         </>
 

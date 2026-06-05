@@ -1,4 +1,5 @@
 import { Route, Routes, useNavigate } from "react-router-dom";
+
 import Login from "../pages/Login/Login";
 import SiginUp from "../pages/Login/SignUp";
 const App = lazy(() => import("../App"))
@@ -10,17 +11,19 @@ const Notifications = lazy(() => import("../pages/Notifications"))
 const Analytics = lazy(() => import("../pages/Analytics"))
 const Profile = lazy(() => import("../pages/Profile"))
 const Calendra = lazy(() => import("../pages/Calendra"))
-import { lazy, Suspense, useEffect } from "react";
+const ProjectSettings = lazy(() => import("../Components/ProjectSettings"))
+import { lazy, Suspense, useContext, useEffect } from "react";
 import { socket } from "../Scokets/ScoketConfig";
 import { useremail, Usertoekn } from "../Components/LocalStorage";
-
 import { formatProjectNotification } from "../utils/toastMessge";
 import Loader from "../Components/Loader";
 import { ToastContainer, toast } from "react-toastify";
-
+import bgthemeContext from "../Context/ThemeContext";
 
 function AppRouter() {
     const navigate = useNavigate();
+    const ContextTheme = useContext(bgthemeContext)
+    const { theme } = ContextTheme
     const dev = import.meta.env.VITE_ENV
     console.log(dev, 'dev')
     useEffect(() => {
@@ -156,14 +159,17 @@ function AppRouter() {
                 theme="colored"
             // transition={Bounce}
 
-            ></ToastContainer>        
-            
-                <Suspense fallback={<Loader />}>
+            ></ToastContainer>
+
+            <Suspense fallback={<Loader theme={theme} />}>
                 <Routes>
 
                     <Route path="/" element={<App />} />
+
+                    {/* <Route path="/foru" element={<ViewWorkspace />} /> */}
                     <Route path="/projects" element={<Projects />} />
                     <Route path="/naviagte-ProjectDeatils" element={<ProjetcDeatils />} />
+                    <Route path="/projectSettings" element={<ProjectSettings />} />
                     <Route path="/Tasks" element={<Task />} />
                     <Route path="/Notifications" element={<Notifications />} />
                     <Route path="/Analytics" element={<Analytics />} />
