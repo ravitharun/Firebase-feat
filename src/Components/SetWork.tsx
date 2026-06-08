@@ -3,11 +3,15 @@ import bgthemeContext from "../Context/ThemeContext"
 import { useContext, useState } from "react"
 import { instance } from "../services/apiservices"
 import { toast, ToastContainer } from "react-toastify"
+import { useremail } from "./LocalStorage"
+import { allowedtype } from "../types/CustomUploadFormat"
+import UploadingLoader from "./UploadingLoader"
 
 function WorkspacePanel({ SetBackground, id }: any) {
-    console.log({ SetBackground, id })
+
     const themecontext = useContext(bgthemeContext)
-    const { theme }:any = themecontext
+    const { theme }: any = themecontext
+    const [isuploading, setisuploading] = useState<boolean>(false)
     const [selectedImg, setSelectedImg] = useState<string | null>(null)
 
     const images = [
@@ -24,10 +28,7 @@ function WorkspacePanel({ SetBackground, id }: any) {
 
     const saveBackgroundWorksapce = async () => {
         try {
-            console.log({
-                "selectedImg": selectedImg,
-                "id": id
-            })
+
 
             if (!selectedImg) {
 
@@ -39,7 +40,6 @@ function WorkspacePanel({ SetBackground, id }: any) {
                 selectedImg: selectedImg,
                 id: id
             })
-            console.log(response, 'response')
             if (response.data.message ==
                 "Updated the workspaceBackground.") {
                 return toast.success(
@@ -47,15 +47,64 @@ function WorkspacePanel({ SetBackground, id }: any) {
             }
 
         } catch (error: any) {
-            console.log(error.message, 'err')
+            console.error(error.message, 'err')
 
         }
     }
 
+    const handelUploadCustomBgFile = async (e: any) => {
+        const formdata = new FormData()
+        const file = e.target.files[0];
+        if (!file) {
+            return toast.info("Custom background file upload is required.");
+        }
+        if (!allowedtype.includes(file.type)) { return toast.info("Only PNG and JPEG image formats are allowed.") }
+        if (file.size > 5 * 1024 * 1024) {
+            return toast.info(`File size must be less than 5MB. Uploaded file size: ${(file.size / (1024 * 1024)).toFixed(2)} MB`)
+        }
+
+
+
+        formdata.append("CustomUopload", file)
+        formdata.append("updateSapceid", id)
+        formdata.append("AddedEmail", useremail)
+        try {
+            setisuploading(true)
+            const formData = await instance.put("/api/WorkSpace/CustomUopload/Background", formdata,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                    },
+                })
+
+            if (formData.status == 200) {
+                return toast.success("Workspace Background Updated ")
+            }
+
+        } catch (error: any) {
+            console.error(error.name)
+            if (error?.response?.data?.message) {
+                toast.error(error.response.data.message);
+
+            }
+            if (error?.response?.data?.status) {
+                toast.error(error.response.data.message);
+
+            }
+
+
+        }
+        finally { setisuploading(false) }
+
+    };
+
     return (
         <>
+            {isuploading && (
+                <UploadingLoader type=" Updating Workspace Background  " useCase="Wallpaper" />
+            )}
             {/* ================= BACKDROP ================= */}
-   
+
             <ToastContainer
                 theme="light"
                 position="top-center"
@@ -276,9 +325,14 @@ function WorkspacePanel({ SetBackground, id }: any) {
                         </label>
 
                         <input
+
+                            onChange={handelUploadCustomBgFile}
+
+                            placeholder="new"
                             id="backgroundUpload"
                             type="file"
                             className="hidden"
+
                         />
                     </div>
                 </div>

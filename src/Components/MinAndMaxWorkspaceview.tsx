@@ -8,14 +8,17 @@ import { FaGear } from "react-icons/fa6";
 import { PiDotsThreeBold } from "react-icons/pi";
 import { CgMaximizeAlt } from "react-icons/cg";
 import { TbMinimize } from "react-icons/tb";
-function MinAndMaxWorkspaceView({ handelMaximizeAndMinPoup, theme, work, workspace, setwork, setOpenProject, openProject, workspaceMenuRef, SetBackground, CurrentView, setCurrentView, handleProjectSetting, ismaxAndMin }: any) {
-  console.log(ismaxAndMin)
+
+function MinAndMaxWorkspaceView({ HandelShare,handelMaximizeAndMinPoup, theme, work, workspace, setwork, setOpenProject, openProject, workspaceMenuRef, SetBackground, CurrentView, setCurrentView, handleProjectSetting, ismaxAndMin }: any) {
+  console.log("normalApp page uis")
+  console.log(workspace?.icon,'workspace?.icon')
+
   return (
     <>
       <div
         className={`relative min-h-screen overflow-hidden transition-all duration-500 ${theme === "Dark"
-            ? "bg-[#0b1020] text-white"
-            : "bg-[#f5f7fb] text-black"
+          ? "bg-[#0b1020] text-white"
+          : "bg-[#f5f7fb] text-black"
           }`}
 
         style={{
@@ -128,7 +131,7 @@ function MinAndMaxWorkspaceView({ handelMaximizeAndMinPoup, theme, work, workspa
               `}
                 >
                   <img
-                    src={workspace?.workspaceicon?.img}
+                    src={work?.icon}
                     alt=""
                     className="w-full h-full object-cover"
                   />
@@ -246,9 +249,8 @@ function MinAndMaxWorkspaceView({ handelMaximizeAndMinPoup, theme, work, workspa
                     }
               `}
                 >
-                  <CiShare1 fontSize={20} />
+                  <CiShare1 fontSize={20} title="press Key s" onClick={() => HandelShare(work._id)} />
                 </button>
-
                 {/* MAX / MIN */}
                 <button
                   onClick={handelMaximizeAndMinPoup}
@@ -267,9 +269,9 @@ function MinAndMaxWorkspaceView({ handelMaximizeAndMinPoup, theme, work, workspa
               `}
                 >
                   {ismaxAndMin ? (
-                    <TbMinimize fontSize={18} />
+                    <TbMinimize fontSize={18} title="press I or i" />
                   ) : (
-                    <CgMaximizeAlt fontSize={20} />
+                    <CgMaximizeAlt fontSize={20} title="press Shift" />
                   )}
                 </button>
               </div>
@@ -453,7 +455,7 @@ function MinAndMaxWorkspaceView({ handelMaximizeAndMinPoup, theme, work, workspa
                   minWidth: ismaxAndMin ? "100%" : "",
                 }}
               >
-                <SpaceList />
+                <SpaceList  />
               </div>
             )}
 
