@@ -92,7 +92,7 @@ function Sidebar({ page }: Props) {
             } catch (error: any) {
                 console.error(error.response.status, 'err nav');
                 if (error.response.status == 401) {
-                    checkuser()
+                   return checkuser()
                     // redirect("")
 
                 }
@@ -124,6 +124,7 @@ function Sidebar({ page }: Props) {
 
     // setSelectSpace
     const handelSelectSpace = (data: any) => {
+       alert(data)
         setwork(data)
     }
 
@@ -136,6 +137,11 @@ function Sidebar({ page }: Props) {
             }
         } catch (error: any) {
             console.error(error.message)
+             if (error.response.status == 401) {
+                   return checkuser()
+                    // redirect("")
+
+                }
 
         }
     }
@@ -232,7 +238,7 @@ function Sidebar({ page }: Props) {
           flex flex-col transition-all duration-300 z-50
           ${theme === "Dark"
                         ? "bg-[#111827] border-r border-gray-800 text-white"
-                        : "bg-white border-r border-gray-200 text-gray-900"
+                        : "bg-[#FBFBFB] border-r border-gray-200 text-gray-900"
                     }
           w-[270px]
           ${issidebaropen ? "md:w-[270px]" : "md:w-[85px]"}
@@ -585,7 +591,7 @@ function Sidebar({ page }: Props) {
                             <StartMenuList
                                 setStarMenu={setStarMenu}
                                 theme={theme}
-                                Workspace={Workspace}
+                                // Workspace={Workspace}
                                 useremail={useremail}
                                 handelSelectSpace={handelSelectSpace}
                             />
