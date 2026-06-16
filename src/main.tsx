@@ -7,28 +7,32 @@ import ThemeProvider from "./Provider/ThemeProvider.tsx";
 import WorkspaceProvider from "./Provider/WorkspaceProvider.tsx";
 import WrokspaceJson from "./Provider/WrokspaceJson.tsx";
 import SharespaceViewProvider from "./Provider/SharespaceViewProvider.tsx";
-// import ShareViewProvider from "./Provider/ShareViewProvider.tsx";
+import FirstViewProvider from "./Provider/FirstViewProvider.tsx";
 
 createRoot(document.getElementById("root")!).render(
     <WorkspaceProvider>
-        <SharespaceViewProvider>
-            <WrokspaceJson>
-                <UserProvider>
-                    <ThemeProvider>
+        <FirstViewProvider>
 
-
-                        <BrowserRouter>
+            <SharespaceViewProvider>
+                <WrokspaceJson>
+                    <UserProvider>
+                        <ThemeProvider>
+                            <BrowserRouter>
 
 
                                 <AppRouter />
 
-             
 
-                        </BrowserRouter>
-                    </ThemeProvider>
 
-                </UserProvider>
-            </WrokspaceJson>
-        </SharespaceViewProvider>
+                            </BrowserRouter>
+
+                        </ThemeProvider>
+
+                    </UserProvider>
+                </WrokspaceJson>
+            </SharespaceViewProvider>
+        </FirstViewProvider>
+
     </WorkspaceProvider>
+
 );

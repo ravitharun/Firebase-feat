@@ -1,6 +1,6 @@
 // import React from 'react'
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import {
   FiEdit3,
   FiCopy,
@@ -11,8 +11,18 @@ import {
   BsShare,
 } from "react-icons/bs";
 import TaskDetailsWithSubtaskTable from "./TaskDetailsWithSubtaskTable";
-function ViewTask({ theme }: any) {
-  const [item, setitem] = useState(
+import ViewTaskFirst from "../../../Context/FirstTaskView";
+function ViewTask({ theme, viewtasks }: any) {
+
+const TasksView = useContext(ViewTaskFirst);
+
+if (!TasksView) return null;
+
+const { Tasks } = TasksView;
+
+console.log(Tasks);
+  console.log(Tasks, 'Tasks')
+  const [item, setitem] = useState<any>(
     [
       {
         id: "CMT-101",
@@ -76,6 +86,11 @@ function ViewTask({ theme }: any) {
         ],
       },
     ]);
+
+
+
+
+
   const menuitems = [
     {
       icon: <FiEdit3 className="text-[14px] sm:text-[15px]" />,
@@ -116,7 +131,7 @@ function ViewTask({ theme }: any) {
       time: "a min ago",
     }
 
-    const addrply = item.map((comment) => {
+    const addrply = item.map((comment:any) => {
 
 
       if (comment.id === replyToCommentId) {
@@ -186,7 +201,7 @@ function ViewTask({ theme }: any) {
           ${theme === "Dark" ? "text-white" : "text-gray-900"}
         `}
                 >
-                  Frontend Dashboard Task
+                  {Tasks?.taskName || viewtasks?.taskName || "taskName"}
                 </h2>
 
                 <p
@@ -195,7 +210,7 @@ function ViewTask({ theme }: any) {
           ${theme === "Dark" ? "text-white" : "text-gray-900"}
         `}
                 >
-                  React Workspace Management
+                  {Tasks?.description || viewtasks?.description || "description"}
                 </p>
 
                 {/* STATUS TAGS */}
@@ -475,7 +490,7 @@ overflow-y-scroll
                   : "border-gray-200 bg-gray-50/70"}
     `}
             >
-              <TaskDetailsWithSubtaskTable theme={theme} />
+              <TaskDetailsWithSubtaskTable theme={theme} viewtasks={viewtasks} />
             </div>
           </div>
 
@@ -534,10 +549,10 @@ overflow-y-scroll
               <div className="mt-5 ml-4 sm:ml-10 border-l border-gray-200 dark:border-white/10 pl-4 space-y-4">
                 <div className="space-y-6">
 
-                  {item.map((comment) => {
+                  {item.map((comment:any) => {
 
                     const replies = comment.replies?.filter(
-                      (reply) => reply.replyToCommentId === comment.id
+                      (reply:any) => reply.replyToCommentId === comment.id
                     );
 
                     return (
@@ -607,8 +622,7 @@ overflow-y-scroll
 
                           <div className="mt-5 ml-4 sm:ml-10 border-l border-gray-200 dark:border-white/10 pl-4 space-y-4">
 
-                            {replies.map((reply) => (
-
+                            {replies.map((reply:any) => (
                               <div
                                 key={reply.replyId}
                                 className={`
