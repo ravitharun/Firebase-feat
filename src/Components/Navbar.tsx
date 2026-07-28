@@ -3,10 +3,6 @@ import { LuPanelLeftClose, LuPanelLeftOpen } from "react-icons/lu";
 // import { CiMenuKebab } from "react-icons/ci";
 
 import {
-    FaTasks,
-    FaUsers,
-    FaCalendarAlt,
-    FaChartLine,
     FaBell,
     FaSignOutAlt,
     FaSignInAlt,
@@ -29,15 +25,15 @@ import SetWork from "./SetWork";
 import { instance } from "../services/apiservices";
 import { toast } from "react-toastify";
 import WorkspaceMenu from "./WorkspaceMenu";
-import WorkspaceData from "../Context/workspaceData";
 import CreatedspaceData from "../Context/CreatedWorkspace";
 import { CiStar } from "react-icons/ci";
 import StartMenuList from "./StartMenuList";
 import { IoClose } from "react-icons/io5";
 import { FaGear } from "react-icons/fa6";
+import ClickedWorkSpace from "../Context/ClickedWorkSpace";
 
 type Props = {
-    page: string;
+    page?: string;
 };
 
 export type theme = "Dark" | "Ligth";
@@ -52,25 +48,37 @@ function Sidebar({ page }: Props) {
     const [Workspace, setworkspace] = useState<any[]>([]);
     const sidebar = useContext(SideBarContext);
     const context = useContext(bgthemeContext);
+    const contextSpace = useContext(ClickedWorkSpace);
     const CreatedSpaceJson = useContext(CreatedspaceData)
-    const workSpaceData = useContext(WorkspaceData)
-    const { setwork }: any = workSpaceData
+    // const workSpaceData = useContext(WorkspaceData)
+    const { ClickedSpace, setClickedSpace }: any = contextSpace
+    console.log(ClickedSpace, 'ClickedSpace')
+    // const { setwork }: any = workSpaceData
+    const workspaceMenuRef = useRef<HTMLDivElement | null>(null);
     const { theme }: any = context || {};
     const { setspacejson }: any = CreatedSpaceJson
-
     const userPanelRef = useRef<HTMLDivElement | null>(null);
-    const workspaceMenuRef = useRef<HTMLDivElement | null>(null);
-    // const backgroundPanelRef = useRef<HTMLDivElement | null>(null);
-    // const redirect = useNavigate()
+    const [workspaceid, setworkspcaeid] = useState("")
     const [StarMenu, setStarMenu] = useState<boolean>(false)
+    // const workspaceProvider = useContext(WorkspaceData);
+    // const { work }: any = workspaceProvider;
+    const work: any = ClickedSpace
+    console.log(work, 'work from navabr')
+    useEffect(() => {
+        const UpdateIdBg = () => {
+            if (work) {
+                setworkspcaeid("")
+            }
+        }
+        UpdateIdBg()
+    }, [work])
+
+
     const menuItems = [
         { name: "For You", icon: <FaUserCircle />, href: "/" },
         { name: "Star", icon: <CiStar /> },
         { name: "Space", icon: <FaLayerGroup />, href: "/projects" },
-        { name: "Tasks", icon: <FaTasks />, href: "/Tasks" },
-        { name: "Team", icon: <FaUsers />, href: "/Team" },
-        { name: "Calendar", icon: <FaCalendarAlt />, href: "/Calendar" },
-        { name: "Analytics", icon: <FaChartLine />, href: "/Analytics" },
+
     ];
 
     const handelpoupSpace = (e?: React.MouseEvent) => {
@@ -91,8 +99,11 @@ function Sidebar({ page }: Props) {
                 setspacejson(response?.data?.data || []);
             } catch (error: any) {
                 console.error(error.response.status, 'err nav');
+                if(error.response.status==429){
+                    return  toast.info(error.response.data.message)
+                }
                 if (error.response.status == 401) {
-                   return checkuser()
+                    return checkuser()
                     // redirect("")
 
                 }
@@ -122,9 +133,16 @@ function Sidebar({ page }: Props) {
         })
     }
 
+
+    const navaigte = useNavigate()
+
     // setSelectSpace
     const handelSelectSpace = (data: any) => {
-        setwork(data)
+        setworkspcaeid(data._id)
+
+        navaigte("/workspace", { state: { data:data } })
+        setClickedSpace(data)
+        console.log(data, 'data')
     }
 
     // handelDeleteWorkspace
@@ -136,11 +154,11 @@ function Sidebar({ page }: Props) {
             }
         } catch (error: any) {
             console.error(error.message)
-             if (error.response.status == 401) {
-                   return checkuser()
-                    // redirect("")
+            if (error.response.status == 401) {
+                return checkuser()
+                // redirect("")
 
-                }
+            }
 
         }
     }
@@ -420,14 +438,21 @@ function Sidebar({ page }: Props) {
                                                         <div
                                                             key={idx}
                                                             className={`
-                                                relative group flex items-center justify-between
-                                                px-2 py-2 rounded-lg transition-all cursor-pointer
+relative group flex items-center justify-between
+px-3 py-3 rounded-xl cursor-pointer
+transition-all duration-300 ease-in-out
 
-                                                ${theme === "Dark"
-                                                                    ? "hover:bg-gray-800"
-                                                                    : "hover:bg-gray-100"
+${workspaceid === itm._id || work._id === itm._id
+                                                                    ? theme === "Dark"
+                                                                        ? "bg-green-500/20 border border-green-500/40 shadow-md shadow-green-500/10"
+                                                                        : "bg-green-100 border border-green-300 shadow-sm"
+                                                                    : theme === "Dark"
+                                                                        ? "border border-transparent hover:bg-gray-800 hover:border-gray-700"
+                                                                        : "border border-transparent hover:bg-gray-50 hover:border-gray-200"
                                                                 }
-                                            `}
+
+hover:translate-x-1
+`}
                                                             onClick={() => handelSelectSpace(itm)}
                                                         >
 
@@ -445,8 +470,8 @@ function Sidebar({ page }: Props) {
                                                         text-sm truncate
 
                                                         ${theme === "Dark"
-                                                                            ? "text-gray-300"
-                                                                            : "text-gray-700"
+                                                                            ? "text-white"
+                                                                            : "text-black"
                                                                         }
                                                     `}
                                                                 >
@@ -626,17 +651,19 @@ function Sidebar({ page }: Props) {
                         )}
                     </button>
                 </div>
-            </aside>
+            </aside >
 
             {/* BACKGROUND MODAL */}
-            {isSetBackground && (
-                <SetWork
-                    SetBackground={SetBackground}
-                    id={selectedWorkspace._id}
+            {
+                isSetBackground && (
+                    <SetWork
+                        SetBackground={SetBackground}
+                        id={selectedWorkspace._id}
 
-                    theme={theme}
-                />
-            )}
+                        theme={theme}
+                    />
+                )
+            }
             {isworkspace && <TemplatesUi setisworkspace={setisworkspace} />}
         </>
     );

@@ -50,7 +50,11 @@ function Login() {
 
             return
         } catch (error: any) {
-            return console.log(error)
+            setresponsetext({
+                message: error.response.data.message,
+                types: "failure",
+            });
+            return console.log(error.response.data.message)
         }
 
     }
@@ -63,6 +67,7 @@ function Login() {
                 auth,
                 provider
             );
+            console.log(result, 'resultresultresult');
 
             const email = result.user.providerData[0].email
             const type = result.user.providerId
@@ -71,7 +76,7 @@ function Login() {
             if (response.data.message == "userLogedin.") {
 
                 setresponsetext({
-                    message: "Account Logined successfully 🎉",
+                    message: "Account Logined successfully",
                     types: "success",
                 });
 
@@ -86,10 +91,9 @@ function Login() {
         } catch (error: any) {
 
             setresponsetext({
-                message: error.message,
+                message: error.response.data.message,
                 types: "failure",
             });
-
         }
     };
 

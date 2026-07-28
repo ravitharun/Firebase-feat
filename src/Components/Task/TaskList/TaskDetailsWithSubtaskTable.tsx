@@ -16,7 +16,14 @@ export interface RowData {
   { name: string, email: string }
 
 }
-export default function SubTaskWithFiles({ theme, viewtasks }: any) {
+import { nanoid } from "nanoid";
+import { toast, ToastContainer } from "react-toastify";
+import TaskFiles from "./TaskFiles";
+import bgthemeContext from "../../../Context/ThemeContext";
+
+export default function SubTaskWithFiles({ viewtasks }: any) {
+  const context = useContext(bgthemeContext);
+  const { theme }: any = context
   const isDark = theme === "Dark";
   console.log(viewtasks, 'viewtasks')
 
@@ -29,15 +36,18 @@ export default function SubTaskWithFiles({ theme, viewtasks }: any) {
 
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
-  const [loader, setloader] = useState(false)
-
   console.log(uploadedFiles, 'uploadedFiles')
+  const [loader, setloader] = useState(false)
+  const [file, setfile] = useState<any | null>(null)
   console.log(setActiveTaskId, setUploadedFiles)
   const [rowData, setrowdata] = useState<any>([]);
-  const [Data, setdata] = useState<any>()
-  console.log(activeTaskId,'activeTaskIdcls')
-  console.log(setdata,'setdata')
+  // const [Data, setdata] = useState<any>(viewtasks.Files);
+  
+  console.log(file, 'file')
+  console.log(activeTaskId, 'activeTaskIdcls')
+  // console.log(setdata, 'setdata')
 
+  const [fileUpload, setfileUpload] = useState<boolean>(false)
 
   useEffect(() => {
     setrowdata(data?.SubTask || []);
@@ -50,7 +60,7 @@ export default function SubTaskWithFiles({ theme, viewtasks }: any) {
 
   const AddTask = async () => {
     const newTask: RowData = {
-      taskid: `ST-${100 + (rowData?.length || 0) + 1}`,
+      taskid: `ST-${nanoid()}`,
       taskname: "Add New SubTask",
       AssignedTo: "Unassigned",
       status: "Completed",
@@ -61,7 +71,7 @@ export default function SubTaskWithFiles({ theme, viewtasks }: any) {
         email: useremail,
       },
     };
-
+    console.log(newTask, 'newTask')
     const updatedTasks = [...(rowData || []), newTask];
 
     setrowdata(updatedTasks);
@@ -87,14 +97,72 @@ export default function SubTaskWithFiles({ theme, viewtasks }: any) {
     }
   };
 
+  const UploadFiles = async (e: any) => {
+    const file = e.target.files[0]
+    if (!file) { return toast.info("File is required to Upload ") }
+    setfile(file)
 
+    try {
+      setfileUpload(true)
+
+
+      console.log(viewtasks, '(viewtasksviewtasksviewtasks')
+      const Fileformdata = new FormData()
+      Fileformdata.append("TaskFileUpload", file)
+      Fileformdata.append("Taskid", viewtasks.TaskId)
+      Fileformdata.append("projectid", viewtasks.projectid)
+      Fileformdata.append("UploadedBy", JSON.parse(getuserInfo)._id)
+      const response = await instance.post("/api/Task/uploadSubtaskFiles", Fileformdata, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      })
+      console.log(response.status)
+      if (response.status == 201) {
+        toast.success("File Uploaded.")
+        setfile(null);
+        e.target.value = "";
+
+
+        return
+      }
+
+      setfile(null)
+    } catch (error: any) {
+      const errmessage = error.response.data.message
+      const errstatus = error.response.status
+      console.log(errstatus)
+      console.log(errmessage, 'tharun')
+
+
+      if (errstatus == 404) {
+        return alert(errmessage)
+      }
+
+      return errmessage + errstatus
+
+    }
+    finally { setfileUpload(false) }
+
+  }
 
   return (
     <>
+      <ToastContainer></ToastContainer>
       {loader && (
         <ApiLoader
           texttyoe="Adding Subtask"
           text="Please wait while we create your subtask..."
+        />
+      )}
+
+
+
+      {fileUpload && (
+        <ApiLoader
+          theme={theme}
+          texttyoe="Uploading File..."
+          text="Please wait while your file is being uploaded."
         />
       )}
       <div className="flex flex-col gap-5 w-full">
@@ -141,40 +209,38 @@ export default function SubTaskWithFiles({ theme, viewtasks }: any) {
           className={`rounded-2xl p-4 ${isDark ? "bg-[#111827]" : "bg-white"
             }`}
         >
-          <h2
-            className={`text-sm font-semibold mb-3 ${isDark ? "text-white" : "text-gray-900"
-              }`}
-          >
-            Uploaded Files
-          </h2>
+          {/* HEADER */}
+          <div className="flex items-center justify-between mb-4">
+            <h2
+              className={`text-lg font-semibold flex items-center gap-2 ${isDark ? "text-white" : "text-gray-900"
+                }`}
+            >
+              📁 Uploaded Files
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${isDark
+                    ? "bg-gray-700 text-gray-200"
+                    : "bg-gray-100 text-gray-700"
+                  }`}
+              >
+                {viewtasks?.Files?.length || 0}
+              </span>
+            </h2>
 
-          {/* DROP AREA */}
-          <div className="border border-white/10 rounded-xl p-4 text-center text-gray-400 text-xs mb-4">
-            Drag & Drop files here or use upload button
+            <label className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md cursor-pointer transition">
+              Upload
+              <input
+                type="file"
+                className="hidden"
+                onChange={(e) => UploadFiles(e)}
+              />
+            </label>
           </div>
 
           {/* FILE LIST */}
-          <div className="space-y-2">
-            {Data?.Files?.length === 0 && (
-              <p className="text-xs text-gray-500">
-                No files uploadeds
-              </p>
-            )}
-
-            {Data?.Files?.map((file: any, index: number) => (
-              <div
-                key={index}
-                className="flex items-center justify-between bg-white/5 p-2 rounded-lg"
-              >
-                <span className="text-xs text-gray-300 truncate">
-                  {file?.fileName}
-                </span>
-
-                <span className="text-[10px] text-gray-500">
-                  {file?.taskId}
-                </span>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <div className="max-h-[300px] overflow-y-auto">
+              <TaskFiles theme={theme} file={viewtasks} />
+            </div>
           </div>
         </div>
       </div>

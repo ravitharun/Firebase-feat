@@ -1,30 +1,28 @@
 import { IoClose } from "react-icons/io5";
 import { FiStar, FiEye } from "react-icons/fi";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { instance } from "../services/apiservices";
 import { toast } from "react-toastify";
 import ApiLoader from "./ApiLoader";
+import { FetchStarWorkspace } from "../services/FetchStarSpace";
+import bgthemeContext from "../Context/ThemeContext";
 
 
 function StartMenuList({
     setStarMenu,
-    theme,
     // Workspace,
     useremail,
     handelSelectSpace,
 }: any) {
-
+ const context = useContext(bgthemeContext);
+    const { theme }: any = context
     const [star, setstar] = useState<any[]>([])
     const [apiloading, setapiloading] = useState<boolean>(false)
 
     useEffect(() => {
-        const FetchStarWorkspace = async () => {
+        const FetchStarWorkspaces = async () => {
             try {
-                const response = await instance.get("/api/workspace/Star", {
-                    params: {
-                        email: useremail
-                    }
-                })
+                const response = await FetchStarWorkspace(useremail)
                 console.log(response, 'star')
                 setstar(response.data.Stardata)
             } catch (error: any) {
@@ -32,7 +30,7 @@ function StartMenuList({
 
             }
         }
-        FetchStarWorkspace()
+        FetchStarWorkspaces()
     }, [])
 
     console.log(star, 'starstarstar')
@@ -60,9 +58,9 @@ function StartMenuList({
 
 
             {apiloading &&
-            <ApiLoader theme="Dark"></ApiLoader>
-        
-        }
+                <ApiLoader theme="Dark"></ApiLoader>
+
+            }
             <div
                 className={`
                 fixed top-5 left-[90px] md:left-[280px]
