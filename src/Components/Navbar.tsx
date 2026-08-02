@@ -31,6 +31,7 @@ import StartMenuList from "./StartMenuList";
 import { IoClose } from "react-icons/io5";
 import { FaGear } from "react-icons/fa6";
 import ClickedWorkSpace from "../Context/ClickedWorkSpace";
+import { socket } from "../Scokets/ScoketConfig";
 
 type Props = {
     page?: string;
@@ -41,12 +42,13 @@ export type theme = "Dark" | "Ligth";
 function Sidebar({ page }: Props) {
     const [open, setOpen] = useState(false);
     const [isOpenPanelItems, setisOpenPanelItems] = useState<boolean>(false);
-    const [issidebaropen, setisSidebaropen] = useState<boolean>(true);
+        const { sidebaropen, SetisSidebaropen }: any = useContext(SideBarContext);
+    const [issidebaropen, setisSidebaropen] = useState<boolean>(sidebaropen);
     const [openSpace, setOpenSpace] = useState(true);
     const [isworkspace, setisworkspace] = useState<boolean>(false);
     const [isSetBackground, SetBackground] = useState<boolean>(false);
     const [Workspace, setworkspace] = useState<any[]>([]);
-    const sidebar = useContext(SideBarContext);
+
     const context = useContext(bgthemeContext);
     const contextSpace = useContext(ClickedWorkSpace);
     const CreatedSpaceJson = useContext(CreatedspaceData)
@@ -60,10 +62,40 @@ function Sidebar({ page }: Props) {
     const userPanelRef = useRef<HTMLDivElement | null>(null);
     const [workspaceid, setworkspcaeid] = useState("")
     const [StarMenu, setStarMenu] = useState<boolean>(false)
-    // const workspaceProvider = useContext(WorkspaceData);
-    // const { work }: any = workspaceProvider;
+
     const work: any = ClickedSpace
-    console.log(work, 'work from navabr')
+
+
+    const redirect = useNavigate()
+
+    console.log(sidebaropen, 'sidebaropen    ')
+
+
+
+    useEffect(() => {
+
+
+        const Handelworkspace = (data: any) => {
+
+
+
+
+            setworkspace(data)
+        }
+
+
+
+        socket.on("Createworkspace", Handelworkspace)
+
+
+
+        return () => {
+
+            socket.off("Createworkspace", Handelworkspace)
+
+
+        }
+    }, [])
     useEffect(() => {
         const UpdateIdBg = () => {
             if (work) {
@@ -77,7 +109,7 @@ function Sidebar({ page }: Props) {
     const menuItems = [
         { name: "For You", icon: <FaUserCircle />, href: "/" },
         { name: "Star", icon: <CiStar /> },
-        { name: "Space", icon: <FaLayerGroup />, href: "/projects" },
+        { name: "Space", icon: <FaLayerGroup />, },
 
     ];
 
@@ -87,23 +119,23 @@ function Sidebar({ page }: Props) {
     };
 
     useEffect(() => {
-        sidebar?.setisSidebaropen(issidebaropen);
-    }, [issidebaropen, sidebar]);
+        setisSidebaropen(issidebaropen);
+    }, [issidebaropen,]);
 
     useEffect(() => {
         const Fetchapi = async () => {
             try {
                 const response = await fetchworkspace();
-                console.log(response, 'response')
+
                 setworkspace(response?.data?.data || []);
                 setspacejson(response?.data?.data || []);
             } catch (error: any) {
                 console.error(error.response.status, 'err nav');
-                if(error.response.status==429){
-                    return  toast.info(error.response.data.message)
+                if (error.response.status == 429) {
+                    return toast.info(error.response.data.message)
                 }
                 if (error.response.status == 401) {
-                    return checkuser()
+                    return checkuser(redirect)
                     // redirect("")
 
                 }
@@ -116,7 +148,8 @@ function Sidebar({ page }: Props) {
     const [selectedWorkspace, setSelectedWorkspace] = useState<any | null>(null);
 
     const HandelOpenCloseSideBar = () => {
-        setisSidebaropen((prev) => !prev);
+        setisSidebaropen((prev) => !prev); // these is for open close
+        SetisSidebaropen((prev: any) => !prev)   // context to get the boolean values use in anpother page
     };
     const navigate = useNavigate()
     const handleProjectSetting = (CreatedWorkSpace: any) => {
@@ -140,7 +173,7 @@ function Sidebar({ page }: Props) {
     const handelSelectSpace = (data: any) => {
         setworkspcaeid(data._id)
 
-        navaigte("/workspace", { state: { data:data } })
+        navaigte("/workspace", { state: { data: data } })
         setClickedSpace(data)
         console.log(data, 'data')
     }
@@ -155,7 +188,7 @@ function Sidebar({ page }: Props) {
         } catch (error: any) {
             console.error(error.message)
             if (error.response.status == 401) {
-                return checkuser()
+                return checkuser(redirect)
                 // redirect("")
 
             }
@@ -253,12 +286,14 @@ function Sidebar({ page }: Props) {
                 className={`
           fixed top-16 left-0 h-[calc(100vh-64px)]
           flex flex-col transition-all duration-300 z-50
+              overflow-hidden
           ${theme === "Dark"
                         ? "bg-[#111827] border-r border-gray-800 text-white"
                         : "bg-[#FBFBFB] border-r border-gray-200 text-gray-900"
                     }
           w-[270px]
-          ${issidebaropen ? "md:w-[270px]" : "md:w-[85px]"}
+        //   ${issidebaropen ? "md:w-[270px]" : "md:w-[85px]"}
+        ${issidebaropen ? "md:w-[270px]" : "md:w-0"}
           ${open ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
         `}
             >
